@@ -2,14 +2,20 @@
 {% block title %}AI-Assisted Code Review{% endblock %}
 {% block body %}
 <h1>AI-Assisted Code Review Tool</h1>
-<p>Scan one C file with Cppcheck, Flawfinder and the local model, and see all three side by side.</p>
+<p>Scan C files with Cppcheck, Flawfinder and the local model, and see all three side by side.</p>
 
 <form id="scan-form" method="post" action="{{ url_for('routes.scan') }}" enctype="multipart/form-data">
   <p>
-    <label>Upload a C file:<br>
-      <input type="file" name="source" accept=".c"></label>
+    <label>Upload C files (hold Ctrl or Shift to pick several):<br>
+      <input type="file" name="source" accept=".c" multiple></label>
+    <br><span class="muted">Up to {{ max_files }} files, each under {{ max_kb }} KB.</span>
   </p>
-    <p>
+  <p>
+    <label><input type="checkbox" name="together" value="1" checked>
+      Scan several files together</label>
+    <br><span class="muted">Cppcheck reads all the files at once, and the model sees each file's called code from the others, so a flaw that spans two files can be found. Flawfinder always reads one file at a time. Untick to scan each file on its own.</span>
+  </p>
+  <p>
     <label>Or a public GitHub repository:<br>
       <input type="text" name="repo" placeholder="https://github.com/owner/name" size="60"></label>
     <br><span class="muted">Scans up to 10 of its smallest .c files. With the model ticked this takes a while.</span>
@@ -25,7 +31,7 @@
 </form>
 
 <h2>Open a saved report</h2>
-<p class="muted">Every file that was ever scanned has a report, find them here.</p>
+<p class="muted">Every file that was ever scanned has a report, including the Juliet files from your batch runs.</p>
 <form method="get" action="{{ url_for('routes.reports') }}">
   <input type="text" name="find" placeholder="part of a file name, such as memcpy_01" size="50">
   <button type="submit">Find</button>

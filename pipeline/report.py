@@ -6,14 +6,16 @@ import config
 from pipeline.scorer import find_function
 
 TOOLS = ("cppcheck", "flawfinder", "llm")
-LABELS = {"cppcheck": "Cppcheck", "flawfinder": "Flawfinder", "llm": "Model"}
+GROUP_TOOLS = ("cppcheck_group", "llm_group")  # saved when files are scanned together
+LABELS = {"cppcheck": "Cppcheck", "flawfinder": "Flawfinder", "llm": "Model",
+          "cppcheck_group": "Cppcheck (together)", "llm_group": "Model (together)"}
 
 
 def load_scans(conn, name):
     """The newest scan of each tool for one input, with its findings.
     {tool: {...}}; a tool with no scan is not in the dictionary."""
     scans = {}
-    for tool in TOOLS:
+    for tool in TOOLS + GROUP_TOOLS:
         row = conn.execute(
             "SELECT id, started_at, model_name, prompt_version FROM scans"
             " WHERE input_name = ? AND tool = ? ORDER BY id DESC LIMIT 1",
@@ -55,8 +57,9 @@ def build_report(conn, name, source_lines=None):
                    if f["file"] == name and f["line"] is not None]
             for tool, scan in scans.items()}
 
+    shown = [tool for tool in TOOLS + GROUP_TOOLS if tool in TOOLS or tool in scans]
     tools = []
-    for tool in TOOLS:
+    for tool in shown:
         scan = scans.get(tool)
         tools.append({
             "tool": tool, "label": LABELS[tool], "ran": scan is not None,
@@ -76,7 +79,7 @@ def build_report(conn, name, source_lines=None):
         rows.append({
             "line": line, "code": code,
             "cells": {tool: [f for f in here.get(tool, []) if f["line"] == line]
-                      for tool in TOOLS},
+                      for tool in shown},
         })
 
     function_rows, summary = None, None

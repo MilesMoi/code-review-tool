@@ -2,7 +2,7 @@
 {% block title %}Report: {{ report.short_name }}{% endblock %}
 {% block body %}
 <p><a href="{{ url_for('routes.index') }}">&larr; Scan another file</a></p>
-{% if repo_name %}<p><a href="{{ url_for('routes.repo', name=repo_name) }}">&larr; Back to the repository scan</a></p>{% endif %}
+{% if repo_name %}<p><a href="{{ url_for('routes.repo', name=repo_name) }}">&larr; {{ back_text }}</a></p>{% endif %}
 <h1>Report: {{ report.short_name }}</h1>
 <p class="muted"><code>{{ report.name }}</code></p>
 
